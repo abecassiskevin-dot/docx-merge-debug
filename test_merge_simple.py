@@ -13,6 +13,7 @@ Problem:
 import sys
 from docx import Document
 from docx.shared import Pt
+from docx.enum.section import WD_SECTION
 from docxcompose.composer import Composer
 
 
@@ -109,10 +110,12 @@ def merge_documents(cover_path, skills_path, output_path):
 
     # 5. Merge with docxcompose
     print("\n[5/5] Merging with docxcompose...")
-    # Add page break and then immediately set the spacing of that paragraph to zero
-    page_break_para = cover_doc.add_page_break()
-    page_break_para.paragraph_format.space_before = Pt(0)
-    page_break_para.paragraph_format.space_after = Pt(0)
+
+    # Use a section break instead of a paragraph with a page break
+    # This is a cleaner and more reliable way to force a new page
+    last_section = cover_doc.sections[-1]
+    last_section.start_type = WD_SECTION.NEW_PAGE
+
     composer = Composer(cover_doc)
     composer.append(skills_doc)
     composer.save(output_path)
